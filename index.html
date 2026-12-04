@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPPES | Dashboard de redes sociales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#18233C; --blue:#265A94; --green:#6FBFAD; --text:#30302E;
+    --bg:#F4F7FB; --card:#FFFFFF; --line:#DCE4EF; --muted:#6B7686;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,'Segoe UI',Arial,sans-serif;font-size:15px}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+  header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--navy);padding-bottom:16px}
+  h1{margin:0;font-size:30px;font-weight:800;color:var(--navy);letter-spacing:.2px}
+  h1 span{font-weight:600;color:var(--blue)}
+  .sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .filtro{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .filtro label{font-weight:700;color:var(--navy);font-size:13px}
+  select,input[type=date]{font:inherit;font-size:14px;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  select:focus,input:focus{outline:2px solid var(--green);outline-offset:1px}
+  .banner{display:none;margin:16px 0 0;padding:12px 16px;border-radius:10px;font-size:14px}
+  .banner.err{display:block;background:#FDECEC;color:#8A1F1F;border:1px solid #F3C4C4}
+  section{margin-top:28px}
+  h2{display:inline-block;margin:0 0 14px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;padding:8px 18px;border-radius:10px}
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .lbl{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .val{font-size:34px;font-weight:800;color:var(--navy);line-height:1.15;margin-top:4px}
+  .val.nd{font-size:22px;color:var(--muted);padding:8px 0 6px}
+  .val.txt{font-size:28px}
+  .hint{margin-top:4px;font-size:12.5px;color:var(--muted)}
+  .red{padding:0;overflow:hidden}
+  .red h3{margin:0;padding:12px 20px;font-size:17px;font-weight:800;color:#fff;background:var(--blue)}
+  .red.li h3{background:var(--navy)} .red.ig h3{background:var(--green);color:var(--navy)}
+  .met{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 20px;border-top:1px solid var(--line)}
+  .met:first-of-type{border-top:0}
+  .met b{font-size:22px;color:var(--navy);font-weight:800}
+  .met span{color:var(--muted);font-weight:600}
+  .met small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+  .notas{margin:12px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+  footer{margin-top:32px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
+  .dot.off{background:#D9534F}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>CAPPES <span>| Redes sociales</span></h1>
+      <p class="sub" id="subtitulo">Cargando datos…</p>
+    </div>
+    <div class="filtro">
+      <label for="periodo">Periodo de análisis</label>
+      <select id="periodo"></select>
+      <span id="rango" style="display:none;gap:8px;align-items:center">
+        <input type="date" id="desde" aria-label="Desde"> <span>a</span> <input type="date" id="hasta" aria-label="Hasta">
+      </span>
+    </div>
+  </header>
+  <div id="banner" class="banner"></div>
+
+  <section>
+    <h2>A. Resultados generales</h2>
+    <div class="grid g4" id="generales"></div>
+    <p class="notas" id="notasGen"></p>
+  </section>
+
+  <section>
+    <h2>B. Desempeño por red social</h2>
+    <div class="grid g3" id="redes"></div>
+  </section>
+
+  <section>
+    <h2>C. Rendimiento del contenido</h2>
+    <div class="grid g3" id="contenido"></div>
+    <p class="notas" id="notasCont"></p>
+  </section>
+
+  <footer><span class="dot" id="dot"></span><span id="estado">Conectando con el Excel…</span></footer>
+</div>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script>
+/* ============ CONFIGURACIÓN ============ */
+const CONFIG = {
+  archivo: 'CONTENIDO_2026.xlsx',       // Excel fuente (misma carpeta que esta página)
+  hojaMetricas: 'Métricas',             // se ignoran mayúsculas y tildes
+  hojaTasa: 'Tasa de interacción',
+  revisarCadaSeg: 5                     // cada cuántos segundos se revisa si el Excel cambió
+};
+
+/* ============ UTILIDADES ============ */
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const $ = id => document.getElementById(id);
+const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+const fmt = n => n == null ? 'N/D' : n.toLocaleString('es-PE', {maximumFractionDigits:0});
+const pct = x => (x*100).toLocaleString('es-PE',{minimumFractionDigits:1,maximumFractionDigits:1}) + ' %';
+const pad = n => String(n).padStart(2,'0');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const iso = (y,m,d) => `${y}-${pad(m)}-${pad(d)}`;
+const verFecha = i => { const [y,m,d] = i.split('-'); return `${d}/${m}/${y}`; };
+const nombreMes = i => cap(new Date(Date.UTC(+i.slice(0,4), +i.slice(5,7)-1, 1)).toLocaleDateString('es-PE',{month:'long',year:'numeric',timeZone:'UTC'}));
+
+function aIso(v){            // número de serie Excel, "MM/DD/AAAA" o Date -> "AAAA-MM-DD"
+  if (typeof v === 'number'){ const p = XLSX.SSF.parse_date_code(v); return p ? iso(p.y,p.m,p.d) : null; }
+  if (v instanceof Date) return iso(v.getFullYear(), v.getMonth()+1, v.getDate());
+  if (typeof v === 'string'){
+    const m = v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);   // el Excel usa mes/día/año
+    if (m) return iso(+m[3], +m[1], +m[2]);
+    const n = v.trim().match(/^(\d{4})-(\d{2})-(\d{2})/); if (n) return iso(+n[1],+n[2],+n[3]);
+  }
+  return null;
+}
+const colPor = (hdr, ...tests) => hdr.findIndex(h => tests.some(t => t instanceof RegExp ? t.test(h) : h === t));
+const hoja = (wb, nombre) => { const k = wb.SheetNames.find(n => norm(n) === norm(nombre)); return k ? wb.Sheets[k] : null; };
+
+/* ============ LECTURA DEL EXCEL ============ */
+function leerLibro(buf){
+  const wb = XLSX.read(buf, {type:'array'});
+  const shM = hoja(wb, CONFIG.hojaMetricas), shT = hoja(wb, CONFIG.hojaTasa);
+  if (!shM) throw new Error(`No se encontró la hoja «${CONFIG.hojaMetricas}».`);
+  if (!shT) throw new Error(`No se encontró la hoja «${CONFIG.hojaTasa}».`);
+
+  // --- Métricas (una fila por semana)
+  const fm = XLSX.utils.sheet_to_json(shM, {header:1, raw:true, defval:null});
+  const iH = Math.max(0, fm.findIndex(r => r.some(x => norm(x) === 'linkedin seguidores')));
+  const h = fm[iH].map(norm);
+  const c = {
+    li_seg: colPor(h,'linkedin seguidores'), li_alc: colPor(h,'linkedin alcance'),
+    li_rea: colPor(h,'linkedin reacciones'), li_com: colPor(h,'linkedin comentarios'), li_cmp: colPor(h,'linkedin compartidos'),
+    fb_seg: colPor(h,'facebook seguidores'), fb_alc: colPor(h,'facebook alcance'), fb_int: colPor(h,'facebook interacciones'),
+    ig_seg: colPor(h,'instagram seguidores'), ig_alc: colPor(h,/^ins?tagram alcance$/), ig_int: colPor(h,'instagram interacciones')
+  };
+  const faltan = Object.entries(c).filter(([,i]) => i < 0).map(([k]) => k);
+  if (faltan.length) throw new Error('Faltan columnas en «Métricas»: ' + faltan.join(', '));
+  const metricas = [];
+  for (const r of fm.slice(iH+1)){
+    const f = aIso(r[0]); if (!f) continue;
+    const g = k => num(r[c[k]]);
+    const sumaLI = [g('li_rea'),g('li_com'),g('li_cmp')];
+    metricas.push({
+      fecha:f,
+      li:{seg:g('li_seg'), alc:g('li_alc'), int: sumaLI.every(x=>x==null) ? null : sumaLI.reduce((a,x)=>a+(x||0),0)},
+      fb:{seg:g('fb_seg'), alc:g('fb_alc'), int:g('fb_int')},
+      ig:{seg:g('ig_seg'), alc:g('ig_alc'), int:g('ig_int')}
+    });
+  }
+  metricas.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+
+  // --- Tasa de interacción (una fila por publicación; se lee solo la primera tabla)
+  const ft = XLSX.utils.sheet_to_json(shT, {header:1, raw:true, defval:null});
+  const iT = Math.max(0, ft.findIndex(r => r.some(x => norm(x) === 'fecha de publicacion')));
+  const ht = ft[iT].map(norm);
+  const t = {fecha:colPor(ht,'fecha de publicacion'), dia:colPor(ht,'dia'), franja:colPor(ht,'franja horaria'),
+             tasa:colPor(ht,'tasa de interaccion'), formato:colPor(ht,'formato')};
+  const faltT = Object.entries(t).filter(([,i]) => i < 0).map(([k]) => k);
+  if (faltT.length) throw new Error('Faltan columnas en «Tasa de interacción»: ' + faltT.join(', '));
+  const posts = [];
+  for (const r of ft.slice(iT+1)){
+    const f = aIso(r[t.fecha]), tasa = num(r[t.tasa]); if (!f || tasa == null) continue;
+    posts.push({fecha:f, dia:r[t.dia], franja:r[t.franja], formato:r[t.formato], tasa});
+  }
+  return {metricas, posts};
+}
+
+/* ============ CÁLCULOS ============ */
+const ultimo = (rows, red, k) => { for (let i=rows.length-1;i>=0;i--){ const v = rows[i][red][k]; if (v != null) return {v, fecha:rows[i].fecha}; } return null; };
+const suma = (rows, red, k) => { const vs = rows.map(r=>r[red][k]).filter(v=>v!=null); return vs.length ? vs.reduce((a,b)=>a+b,0) : null; };
+
+function mejor(posts, campo){
+  const g = {};
+  posts.forEach(p => { if (p[campo]) (g[p[campo]] ||= []).push(p.tasa); });
+  const lista = Object.entries(g).map(([k,v]) => ({k, n:v.length, prom:v.reduce((a,b)=>a+b,0)/v.length}));
+  lista.sort((a,b)=> b.prom-a.prom || b.n-a.n);     // mayor tasa promedio; empate -> más publicaciones
+  return lista[0] || null;
+}
+
+/* ============ PINTADO ============ */
+let DATA = null, ultimoPeriodo = null;
+
+function periodoActual(){
+  const v = $('periodo').value;
+  const fechas = DATA.metricas.map(m=>m.fecha).concat(DATA.posts.map(p=>p.fecha)).sort();
+  if (v === 'todo') return {desde:fechas[0], hasta:fechas[fechas.length-1]};
+  if (v === 'custom') return {desde:$('desde').value || fechas[0], hasta:$('hasta').value || fechas[fechas.length-1]};
+  const [y,m] = v.split('-').map(Number), ult = new Date(Date.UTC(y,m,0)).getUTCDate();
+  return {desde:iso(y,m,1), hasta:iso(y,m,ult)};
+}
+
+function armarFiltro(){
+  const fechas = DATA.metricas.map(m=>m.fecha).concat(DATA.posts.map(p=>p.fecha)).sort();
+  const meses = [...new Set(fechas.map(f=>f.slice(0,7)))];
+  const previo = $('periodo').value;
+  $('periodo').innerHTML = `<option value="todo">Todo el periodo (${verFecha(fechas[0])} – ${verFecha(fechas[fechas.length-1])})</option>` +
+    meses.slice().reverse().map(m=>`<option value="${m}">${nombreMes(m)}</option>`).join('') +
+    `<option value="custom">Personalizado…</option>`;
+  const valido = [...$('periodo').options].some(o=>o.value===previo);
+  $('periodo').value = valido ? previo : meses[meses.length-1];       // por defecto: último mes disponible
+  $('desde').min = $('hasta').min = fechas[0]; $('desde').max = $('hasta').max = fechas[fechas.length-1];
+  if (!$('desde').value) { $('desde').value = fechas[0]; $('hasta').value = fechas[fechas.length-1]; }
+}
+
+function pintar(){
+  const p = periodoActual();
+  $('rango').style.display = $('periodo').value === 'custom' ? 'inline-flex' : 'none';
+  const rows = DATA.metricas.filter(m => m.fecha >= p.desde && m.fecha <= p.hasta);
+  const posts = DATA.posts.filter(x => x.fecha >= p.desde && x.fecha <= p.hasta);
+  $('subtitulo').textContent = `Periodo: ${verFecha(p.desde)} – ${verFecha(p.hasta)} · ${rows.length} registro(s) semanal(es)`;
+
+  const REDES = [['li','LinkedIn'],['fb','Facebook'],['ig','Instagram']];
+  const R = {};
+  REDES.forEach(([k]) => { const u = ultimo(rows,k,'seg'); R[k] = {seg:u?u.v:null, fseg:u?u.fecha:null, alc:suma(rows,k,'alc'), int:suma(rows,k,'int')}; });
+  const tot = campo => { const vs = REDES.map(([k])=>R[k][campo]).filter(v=>v!=null); return vs.length ? vs.reduce((a,b)=>a+b,0) : null; };
+
+  // A. Generales
+  const tarjeta = (l, v, h) => `<div class="card"><div class="lbl">${l}</div><div class="val">${fmt(v)}</div><div class="hint">${h}</div></div>`;
+  const fFin = Object.values(R).map(r=>r.fseg).filter(Boolean).sort().pop();
+  $('generales').innerHTML =
+    tarjeta('Seguidores totales', tot('seg'), fFin ? 'Al ' + verFecha(fFin) + ' · LinkedIn + Facebook + Instagram' : 'Sin datos en el periodo') +
+    tarjeta('Alcance total', tot('alc'), 'Suma de las semanas del periodo') +
+    tarjeta('Interacciones totales', tot('int'), 'Suma de las semanas del periodo') +
+    `<div class="card"><div class="lbl">Publicaciones totales</div><div class="val nd">No disponible</div>
+      <div class="hint">${posts.length ? `Solo hay ${posts.length} publicación(es) de LinkedIn registradas en el periodo; no hay conteo de Facebook ni Instagram.` : 'El Excel no registra el número de publicaciones por red.'}</div></div>`;
+  const sinDatos = REDES.filter(([k]) => R[k].seg==null && R[k].alc==null && R[k].int==null).map(([,n])=>n);
+  const parcial = REDES.filter(([k]) => R[k].seg==null || R[k].alc==null || R[k].int==null).map(([,n])=>n);
+  $('notasGen').textContent = sinDatos.length ? `Sin datos en este periodo para: ${sinDatos.join(', ')}. Los totales consideran solo las redes con datos.` :
+    parcial.length ? `Datos incompletos en el periodo para: ${parcial.join(', ')}.` : '';
+
+  // B. Por red
+  $('redes').innerHTML = REDES.map(([k,n]) => {
+    const r = R[k];
+    return `<div class="card red ${k}"><h3>${n}</h3>
+      <div class="met"><span>Seguidores${r.fseg?`<small>al ${verFecha(r.fseg)}</small>`:''}</span><b>${fmt(r.seg)}</b></div>
+      <div class="met"><span>Alcance</span><b>${fmt(r.alc)}</b></div>
+      <div class="met"><span>Interacciones${k==='li'?'<small>reacciones + comentarios + compartidos</small>':''}</span><b>${fmt(r.int)}</b></div></div>`;
+  }).join('');
+
+  // C. Contenido
+  const bloque = (l, campo) => {
+    const m = mejor(posts, campo);
+    return `<div class="card"><div class="lbl">${l}</div>` + (m
+      ? `<div class="val txt">${m.k}</div><div class="hint">Tasa de interacción promedio ${pct(m.prom)} · ${m.n} publicación(es)${m.n<3?' · muestra pequeña':''}</div>`
+      : `<div class="val nd">Sin datos</div><div class="hint">No hay publicaciones con tasa de interacción en este periodo.</div>`) + `</div>`;
+  };
+  $('contenido').innerHTML = bloque('Mejor día de publicación','dia') + bloque('Mejor horario de publicación','franja') + bloque('Formato destacado','formato');
+  $('notasCont').textContent = posts.length
+    ? `Criterio: mayor tasa de interacción promedio entre las ${posts.length} publicaciones del periodo (hoja «Tasa de interacción», que solo contiene publicaciones de LinkedIn). Horario = franja horaria.` : '';
+}
+
+/* ============ CONEXIÓN Y ACTUALIZACIÓN AUTOMÁTICA ============ */
+let firma = null;
+const aviso = msg => { const b = $('banner'); b.textContent = msg || ''; b.className = 'banner' + (msg ? ' err' : ''); };
+const estado = (ok, txt) => { $('dot').className = 'dot' + (ok ? '' : ' off'); $('estado').textContent = txt; };
+
+async function cargar(){
+  const resp = await fetch(CONFIG.archivo + '?t=' + Date.now(), {cache:'no-store'});
+  if (!resp.ok) throw new Error(`No se pudo abrir «${CONFIG.archivo}» (HTTP ${resp.status}).`);
+  firma = (resp.headers.get('last-modified') || '') + '|' + (resp.headers.get('content-length') || '');
+  DATA = leerLibro(await resp.arrayBuffer());
+  armarFiltro(); pintar(); aviso('');
+  estado(true, `Conectado al Excel · actualizado ${new Date().toLocaleTimeString('es-PE')} · se revisa cada ${CONFIG.revisarCadaSeg} s`);
+}
+
+async function vigilar(){
+  try{
+    const r = await fetch(CONFIG.archivo + '?t=' + Date.now(), {method:'HEAD', cache:'no-store'});
+    if (!r.ok) throw new Error('HEAD ' + r.status);
+    const f = (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '');
+    if (f !== firma){
+      try { await cargar(); }
+      catch(e){ firma = f; aviso('El Excel cambió pero no se pudo leer: ' + e.message + ' Se muestran los últimos datos válidos.'); estado(false, 'Error de lectura'); }
+    } else if (DATA) estado(true, `Conectado al Excel · sin cambios · última revisión ${new Date().toLocaleTimeString('es-PE')}`);
+  }catch(e){
+    estado(false, 'Sin conexión con el Excel; se muestran los últimos datos cargados.');
+  }
+}
+
+$('periodo').addEventListener('change', () => DATA && pintar());
+$('desde').addEventListener('change', () => DATA && pintar());
+$('hasta').addEventListener('change', () => DATA && pintar());
+
+(async () => {
+  if (location.protocol === 'file:'){
+    aviso('Esta página debe abrirse con el servidor: ejecute INICIAR_DASHBOARD.bat (Windows) o iniciar_dashboard.command (Mac). Ver LEEME.txt.');
+    estado(false, 'Sin servidor'); $('subtitulo').textContent = ''; return;
+  }
+  try { await cargar(); } catch(e){ aviso('Error al leer el Excel: ' + e.message); estado(false, 'Error de lectura'); $('subtitulo').textContent = ''; }
+  setInterval(vigilar, CONFIG.revisarCadaSeg * 1000);
+})();
+</script>
+</body>
+</html>
