@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPPES | Content Performance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#18233C;--blue:#265A94;--green:#6FBFAD;--text:#30302E;--bg:#F4F7FB;--line:#DCE4EF;--muted:#6B7686;
+        --ok:#1E8E5A;--okbg:#DDF3E8;--bad:#C0392B;--badbg:#FBE3E0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,'Segoe UI',Arial,sans-serif;font-size:15px}
+  .top{background:var(--navy);color:#fff}
+  .top .in{max-width:1220px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .logo{font-size:30px;font-weight:800;letter-spacing:.5px}
+  .sep{width:1px;height:38px;background:rgba(255,255,255,.45)}
+  .tt b{display:block;font-size:20px;font-weight:800}.tt span{font-size:14px;opacity:.85}
+  .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .li{width:36px;height:36px;border-radius:6px;background:#0A66C2;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+  select{font:inherit;font-size:14px;color:var(--navy);background:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700}
+  .wrap{max-width:1220px;margin:0 auto;padding:22px 24px 44px}
+  .banner{display:none;margin-bottom:16px;padding:12px 16px;border-radius:10px;font-size:14px;background:#FDECEC;color:#8A1F1F;border:1px solid #F3C4C4}
+  .banner.on{display:block}
+  .kpi{display:inline-flex;align-items:center;gap:16px;background:#E8EEFB;border-radius:14px;padding:16px 40px 16px 22px;margin-bottom:18px}
+  .kpi svg{width:42px;height:42px;color:var(--blue)}
+  .kpi b{display:block;font-size:36px;font-weight:800;color:var(--navy);line-height:1}.kpi span{font-size:15px}
+  .row{display:grid;gap:18px;margin-bottom:18px}
+  .r1{grid-template-columns:1fr}.r2{grid-template-columns:1.05fr 1fr}
+  @media(max-width:980px){.r1,.r2{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+  .ph{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+  .num{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .ph h2{margin:0;font-size:22px;color:var(--navy);font-weight:800}.ph p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{background:#E8EEFB;color:var(--navy);font-weight:800;padding:9px 10px;text-align:center;border:1px solid var(--line)}
+  td{padding:9px 10px;text-align:center;border:1px solid var(--line);vertical-align:middle}
+  td:first-child,th:first-child{text-align:left}
+  td a{color:var(--blue);font-weight:700;text-decoration:none}td a:hover{text-decoration:underline}
+  td small{display:block;color:var(--muted);font-size:11.5px}
+  .pill{display:inline-block;white-space:nowrap;min-width:84px;padding:6px 10px;border-radius:999px;font-weight:800}
+  .pill.up{background:var(--okbg);color:var(--ok)}.pill.down{background:var(--badbg);color:var(--bad)}.pill.nd{background:#eee;color:var(--muted)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:900px){.tiles{grid-template-columns:1fr 1fr}}
+  .tile{border-radius:14px;padding:14px 16px;min-height:150px;display:flex;flex-direction:column}
+  .tile h4{margin:0 0 10px;font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+  .tile h4 svg{width:20px;height:20px}
+  .tile .v{font-size:22px;font-weight:800;color:var(--navy);line-height:1.2}
+  .tile .s{margin-top:6px;font-size:12.5px;color:var(--text)}.tile .n{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .t1{background:#E3EDFB}.t1 h4{color:var(--blue)}.t2{background:#DDF3EC}.t2 h4{color:#1F8A6F}
+  .t3{background:#ECE8FB}.t3 h4{color:#5B4BC4}.t4{background:#FDEBD3}.t4 h4{color:#C9791A}
+  .hall{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:700px){.hall{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}}
+  .h{border-radius:12px;padding:14px 16px;background:#F1F4FC}
+  .h .ht{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;margin-bottom:10px}
+  .h .ic{width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .h.a .ic{background:var(--ok)}.h.a .ht{color:var(--ok)}.h.b .ic{background:#E8A317}.h.b .ht{color:#C9791A}.h.c .ic{background:#6B5BD2}.h.c .ht{color:#5B4BC4}
+  .h b{display:block;font-size:16.5px;color:var(--navy);line-height:1.25;margin-bottom:6px}.h p{margin:0;font-size:13px;line-height:1.45}
+  .dest{padding:0;overflow:hidden}
+  .dest .dh{background:var(--navy);color:#fff;padding:16px 22px;display:flex;align-items:center;gap:14px}
+  .dest .dh .num{background:#fff;color:var(--navy)}.dest .dh h2{color:#fff;font-size:19px}.dest .dh p{color:rgba(255,255,255,.8)}
+  .badge{margin-left:auto;background:var(--green);color:var(--navy);font-weight:800;border-radius:999px;padding:7px 16px;font-size:13px;white-space:nowrap}
+  .db{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:20px 22px}
+  @media(max-width:700px){.db{grid-template-columns:1fr}}
+  .img{border-radius:12px;background:linear-gradient(160deg,var(--blue),var(--navy));color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;min-height:190px}
+  .img b{font-size:17px;line-height:1.25}.img span{font-size:12.5px;opacity:.85;margin-top:6px}
+  .img a{margin-top:12px;background:#fff;color:var(--navy);border-radius:8px;padding:7px 10px;font-weight:800;font-size:13px;text-decoration:none;text-align:center}
+  .dt{font-size:17px;font-weight:800;color:var(--navy);margin:0 0 12px}
+  .st{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:12px;text-align:center}
+  .st div:first-child{border-right:1px solid var(--line)}
+  .st b{display:block;font-size:30px;font-weight:800;color:var(--navy)}.st span{font-size:13px;color:var(--muted)}
+  .why b{color:var(--navy);font-size:14px}.why p{margin:3px 0 0;font-size:13px;line-height:1.45}
+  .notas{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 2px}
+  footer{margin-top:22px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green)}.dot.off{background:#D9534F}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="logo">CAPPES</div><div class="sep"></div>
+  <div class="tt"><b>Content Performance</b><span>Inteligencia de contenidos</span></div>
+  <div class="right"><div class="li" id="redBadge" title="LinkedIn">in</div><div class="sep"></div><select id="periodo" aria-label="Periodo"></select></div>
+</div></div>
+
+<div class="wrap">
+  <div id="banner" class="banner"></div>
+  <div class="kpi"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><rect x="9" y="5" width="30" height="38" rx="5"/><path d="M16 16h16M16 24h16M16 32h10"/></svg>
+    <div><b id="nPub">–</b><span>Publicaciones</span></div></div>
+
+  <div class="row r1">
+    <section class="panel">
+      <div class="ph"><div class="num">01</div><div><h2>¿Cómo nos fue?</h2><p>Rendimiento individual de las publicaciones.</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Publicación</th><th>Temática</th><th>Enfoque</th><th>Formato</th><th>Producto / Servicio</th><th>Tasa</th><th>Vs. promedio</th></tr></thead><tbody id="tabla"></tbody></table></div>
+      <p class="notas" id="notaTabla" style="margin-top:10px"></p>
+    </section>
+    <section class="panel">
+      <div class="ph"><div class="num">02</div><div><h2>¿Qué funcionó?</h2><p>Características de los contenidos con mejor rendimiento.</p></div></div>
+      <div class="tiles" id="tiles"></div>
+      <p class="notas" id="notaTiles" style="margin-top:10px"></p>
+    </section>
+  </div>
+
+  <div class="row r2">
+    <section class="panel">
+      <div class="ph"><div class="num">03</div><div><h2>Hallazgos del periodo</h2><p>Qué nos dicen los datos y qué podemos hacer.</p></div></div>
+      <div class="hall" id="hallazgos"></div>
+    </section>
+    <section class="panel dest" id="destacada"></section>
+  </div>
+
+  <footer><span class="dot" id="dot"></span><span id="estado">Conectando con el Excel…</span></footer>
+</div>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+/* ============ CONFIGURACIÓN ============ */
+const CONFIG = {
+  archivo: 'CONTENIDO_2026.xlsx',        // Excel fuente (misma carpeta que esta página)
+  hoja: 'Tasa de interacción',           // se ignoran mayúsculas y tildes; las demás hojas no se leen
+  revisarCadaSeg: 5
+};
+
+/* ============ UTILIDADES ============ */
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const iso = (y,m,d) => `${y}-${pad(m)}-${pad(d)}`;
+const verFecha = i => { const [y,m,d] = i.split('-'); return `${d}/${m}/${y}`; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const nombreMes = i => cap(new Date(Date.UTC(+i.slice(0,4), +i.slice(5,7)-1, 1)).toLocaleDateString('es-PE',{month:'long',year:'numeric',timeZone:'UTC'})).replace(' de ',' ');
+const nf = (x,d=1) => x.toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = x => nf(x*100) + '%';
+const limpia = s => String(s ?? '').replace(/\s+/g,' ').trim().replace(/\.+$/,'');   // quita espacios y punto final
+const plural = (n, a, b) => n === 1 ? a : b;
+
+function aIso(v){
+  if (typeof v === 'number'){ const p = XLSX.SSF.parse_date_code(v); return p ? iso(p.y,p.m,p.d) : null; }
+  if (typeof v === 'string'){
+    const m = v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);       // el Excel usa mes/día/año
+    if (m) return iso(+m[3], +m[1], +m[2]);
+    const n = v.trim().match(/^(\d{4})-(\d{2})-(\d{2})/); if (n) return iso(+n[1],+n[2],+n[3]);
+  }
+  return null;
+}
+
+/* ============ LECTURA DEL EXCEL ============ */
+function leerLibro(buf){
+  const wb = XLSX.read(buf, {type:'array'});
+  const nombre = wb.SheetNames.find(n => norm(n) === norm(CONFIG.hoja));
+  if (!nombre) throw new Error(`No se encontró la hoja «${CONFIG.hoja}».`);
+  const f = XLSX.utils.sheet_to_json(wb.Sheets[nombre], {header:1, raw:true, defval:null});
+  const iH = f.findIndex(r => r.some(x => norm(x) === 'fecha de publicacion'));
+  if (iH < 0) throw new Error('No se encontró el encabezado «Fecha de publicación».');
+  const h = f[iH].map(norm), col = (...n) => h.findIndex(x => n.includes(x));
+  const c = {link:col('enlace de la publicacion'), dia:col('dia'), fecha:col('fecha de publicacion'), franja:col('franja horaria'),
+             tasa:col('tasa de interaccion'), formato:col('formato'), tematica:col('tematica'), enfoque:col('enfoque'),
+             producto:col('servicio o producto','producto / servicio','producto o servicio')};
+  const falta = Object.entries(c).filter(([,i]) => i < 0).map(([k]) => k);
+  if (falta.length) throw new Error('Faltan columnas en la hoja: ' + falta.join(', '));
+  const posts = [];
+  for (const r of f.slice(iH+1)){
+    const fecha = aIso(r[c.fecha]), tasa = r[c.tasa];
+    if (!fecha || typeof tasa !== 'number') continue;           // se omiten filas vacías o de promedios
+    posts.push({fecha, link:r[c.link], dia:limpia(r[c.dia]), franja:limpia(r[c.franja]), tasa, formato:limpia(r[c.formato]),
+                tematica:limpia(r[c.tematica]), enfoque:limpia(r[c.enfoque]), producto:limpia(r[c.producto])});
+  }
+  // promedio histórico = fila «Promedio de los últimos 3 meses»
+  let base = null;
+  for (const r of f){
+    if (norm(r[0]).startsWith('promedio de los ultimos 3 meses')){ const v = r.slice(1).find(x => typeof x === 'number'); if (v != null) base = v; }
+  }
+  return {posts, base};
+}
+
+/* ============ CÁLCULOS ============ */
+function grupos(posts, campo, excluir = []){
+  const g = {};
+  posts.forEach(p => { const k = p[campo]; if (k && !excluir.includes(norm(k))) (g[k] ||= []).push(p.tasa); });
+  return Object.entries(g).map(([k,v]) => ({k, n:v.length, prom:v.reduce((a,b)=>a+b,0)/v.length}))
+               .sort((a,b) => b.prom - a.prom || b.n - a.n);
+}
+const media = xs => xs.reduce((a,b)=>a+b,0) / xs.length;
+
+/* ============ PINTADO ============ */
+let DATA = null;
+const ICO = {
+  tem:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+  enf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>',
+  fmt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></svg>',
+  hor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
+
+function periodoPosts(){
+  const v = $('periodo').value;
+  return DATA.posts.filter(p => p.fecha.slice(0,7) === v).sort((a,b) => b.fecha.localeCompare(a.fecha));
+}
+
+function armarFiltro(){
+  const meses = [...new Set(DATA.posts.map(p => p.fecha.slice(0,7)))].sort().reverse();
+  const previo = $('periodo').value;
+  $('periodo').innerHTML = meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
+  $('periodo').value = meses.includes(previo) ? previo : meses[0];
+}
+
+function pintar(){
+  const posts = periodoPosts(), base = DATA.base;
+  const nPub = posts.length;
+  $('nPub').textContent = nPub;
+  $('redBadge').style.display = DATA.posts.every(p => /linkedin\.com/i.test(p.link || '')) ? 'flex' : 'none';
+
+  // 01 tabla
+  $('tabla').innerHTML = posts.map(p => {
+    let pp = '<span class="pill nd">N/D</span>';
+    if (base != null){ const d = (p.tasa - base) * 100; pp = `<span class="pill ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${nf(Math.abs(d))} pp</span>`; }
+    const f = verFecha(p.fecha).slice(0,5);
+    return `<tr><td>${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${f} ↗</a>` : f}<small>${esc(p.dia)}</small></td>
+      <td>${esc(p.tematica)}</td><td>${esc(p.enfoque)}</td><td>${esc(p.formato)}</td><td>${esc(p.producto)}</td><td><b>${pct(p.tasa)}</b></td><td>${pp}</td></tr>`;
+  }).join('') || '<tr><td colspan="7">Sin publicaciones en este periodo.</td></tr>';
+  $('notaTabla').textContent = base != null ? `Vs. promedio: diferencia en puntos porcentuales (pp) entre la tasa de la publicación y el promedio histórico de los últimos 3 meses (${pct(base)}).` : 'No se encontró el «Promedio de los últimos 3 meses» en el Excel; no se puede calcular la comparación.';
+
+  // 02 tiles
+  const tem = grupos(posts,'tematica'), enf = grupos(posts,'enfoque'), fmt = grupos(posts,'formato'), hor = grupos(posts,'franja');
+  const tile = (cls, ico, titulo, g) => `<div class="tile ${cls}"><h4>${ICO[ico]}${titulo}</h4>` + (g[0]
+    ? `<div class="v">${esc(g[0].k)}</div><div class="s">${pct(g[0].prom)} interacción promedio</div><div class="n">${g[0].n} ${plural(g[0].n,'publicación','publicaciones')}${g[0].n < 3 ? ' · muestra pequeña' : ''}</div>`
+    : `<div class="v">Sin datos</div>`) + `</div>`;
+  $('tiles').innerHTML = tile('t1','tem','Mejor temática',tem) + tile('t2','enf','Mejor enfoque',enf) + tile('t3','fmt','Mejor formato',fmt) + tile('t4','hor','Mejor horario',hor);
+  $('notaTiles').textContent = 'Criterio: mayor tasa de interacción promedio del periodo. Horario = franja horaria de publicación.';
+
+  // 03 hallazgos (se generan con reglas a partir de los datos)
+  const cmp = x => base == null ? '' : x >= base ? `por encima del promedio histórico (${pct(base)})` : `por debajo del promedio histórico (${pct(base)})`;
+  const A = tem[0], B = tem.length > 1 ? tem[tem.length-1] : null, C = enf.length > 1 ? enf[0] : null;
+  const caja = (cls, ic, tit, titulo, texto) => `<div class="h ${cls}"><div class="ht"><span class="ic">${ic}</span>${tit}</div><b>${titulo}</b><p>${texto}</p></div>`;
+  const sinDato = (cls, ic, tit) => caja(cls, ic, tit, 'Sin datos suficientes', 'Se necesitan al menos dos grupos distintos en el periodo para comparar.');
+  $('hallazgos').innerHTML =
+    (A ? caja('a','↗','Lo que destaca', `${esc(A.k)} genera mayor interacción.`,
+        `Sus ${A.n} ${plural(A.n,'publicación alcanzó','publicaciones alcanzaron')} un ${pct(A.prom)} en promedio${base != null ? ', ' + cmp(A.prom) : ''}.`) : sinDato('a','↗','Lo que destaca')) +
+    (B ? caja('b','!','Lo que debemos revisar', `${esc(B.k)} muestra menor interés.`,
+        `Su tasa promedio fue de ${pct(B.prom)}${base != null ? ', ' + cmp(B.prom) : ''}${base != null && B.prom >= base ? ', aunque es la más baja del periodo' : ''}.`) : sinDato('b','!','Lo que debemos revisar')) +
+    (C ? caja('c','✓','Oportunidad', `Replicar el enfoque de ${esc(C.k)} en otros temas.`,
+        `Las publicaciones con este enfoque promedian ${pct(C.prom)}, frente a ${pct(media(posts.filter(p => p.enfoque !== C.k).map(p => p.tasa)))} del resto.`) : sinDato('c','✓','Oportunidad'));
+
+  // 04 destacada
+  const top = posts.slice().sort((a,b) => b.tasa - a.tasa)[0];
+  if (!top){ $('destacada').innerHTML = '<div class="db">Sin publicaciones en este periodo.</div>'; return; }
+  const rel = base ? (top.tasa / base - 1) * 100 : null;
+  const coincide = [];
+  if (fmt[0] && fmt[0].k === top.formato) coincide.push(`el formato ${top.formato}`);
+  if (enf[0] && enf[0].k === top.enfoque) coincide.push(`el enfoque ${top.enfoque}`);
+  if (tem[0] && tem[0].k === top.tematica) coincide.push(`la temática ${top.tematica}`);
+  $('destacada').innerHTML = `
+    <div class="dh"><div class="num">04</div><div><h2>Publicación destacada del mes</h2><p>El contenido con mejor rendimiento del periodo.</p></div><span class="badge">Destacada ★</span></div>
+    <div class="db">
+      <div class="img"><b>${esc(top.tematica)}</b><span>${esc(top.formato)} · ${verFecha(top.fecha).slice(0,5)}</span>${top.link ? `<a href="${esc(top.link)}" target="_blank" rel="noopener">Ver en LinkedIn ↗</a>` : ''}</div>
+      <div>
+        <p class="dt">${esc(top.dia)} ${verFecha(top.fecha).slice(0,5)} · ${esc(top.producto)}</p>
+        <div class="st"><div><b>${pct(top.tasa)}</b><span>Tasa de interacción</span></div>
+          <div><b>${rel == null ? 'N/D' : (rel >= 0 ? '+' : '−') + nf(Math.abs(rel),0) + '%'}</b><span>Vs. promedio histórico</span></div></div>
+        <div class="why"><b>¿Por qué destacó?</b><p>Combinó formato ${esc(top.formato)}, enfoque ${esc(top.enfoque)} y temática ${esc(top.tematica)}, publicada en la franja de ${esc(top.franja.toLowerCase())}.${coincide.length ? (coincide.length === 3 ? ' Además, los tres coinciden con los de mejor rendimiento del periodo.' : ' Además, ' + coincide.join(', ').replace(/, ([^,]*)$/, ' y $1') + ' ' + plural(coincide.length,'es el de','son los de') + ' mejor rendimiento del periodo.') : ''}</p></div>
+      </div>
+    </div>`;
+}
+
+/* ============ CONEXIÓN Y ACTUALIZACIÓN AUTOMÁTICA ============ */
+let firma = null;
+const aviso = m => { const b = $('banner'); b.textContent = m || ''; b.className = 'banner' + (m ? ' on' : ''); };
+const estado = (ok, t) => { $('dot').className = 'dot' + (ok ? '' : ' off'); $('estado').textContent = t; };
+
+async function cargar(){
+  const r = await fetch(CONFIG.archivo + '?t=' + Date.now(), {cache:'no-store'});
+  if (!r.ok) throw new Error(`No se pudo abrir «${CONFIG.archivo}» (HTTP ${r.status}).`);
+  firma = (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '');
+  DATA = leerLibro(await r.arrayBuffer());
+  armarFiltro(); pintar(); aviso('');
+  estado(true, `Conectado al Excel · actualizado ${new Date().toLocaleTimeString('es-PE')} · se revisa cada ${CONFIG.revisarCadaSeg} s`);
+}
+async function vigilar(){
+  try{
+    const r = await fetch(CONFIG.archivo + '?t=' + Date.now(), {method:'HEAD', cache:'no-store'});
+    if (!r.ok) throw new Error('HEAD ' + r.status);
+    const f = (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '');
+    if (f !== firma){
+      try { await cargar(); } catch(e){ firma = f; aviso('El Excel cambió pero no se pudo leer: ' + e.message + ' Se muestran los últimos datos válidos.'); estado(false, 'Error de lectura'); }
+    } else if (DATA) estado(true, `Conectado al Excel · sin cambios · última revisión ${new Date().toLocaleTimeString('es-PE')}`);
+  }catch(e){ estado(false, 'Sin conexión con el Excel; se muestran los últimos datos cargados.'); }
+}
+$('periodo').addEventListener('change', () => DATA && pintar());
+(async () => {
+  if (location.protocol === 'file:'){ aviso('Esta página debe abrirse desde un servidor: ejecute INICIAR_DASHBOARD.bat (Windows) o iniciar_dashboard.command (Mac), o publíquela en GitHub Pages. Ver LEEME.txt.'); estado(false,'Sin servidor'); return; }
+  try { await cargar(); } catch(e){ aviso('Error al leer el Excel: ' + e.message); estado(false,'Error de lectura'); }
+  setInterval(vigilar, CONFIG.revisarCadaSeg * 1000);
+})();
+</script>
+</body>
+</html>
